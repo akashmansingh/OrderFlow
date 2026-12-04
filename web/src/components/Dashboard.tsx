@@ -161,7 +161,7 @@ export function Dashboard() {
 
       <footer className="mx-auto max-w-[1280px] px-5 pb-10 text-sm text-mist lg:px-10">
         <p className="m-0 max-w-[70ch]">
-          OrderFlow is a portfolio project. Payments are simulated and no card is ever charged. Watch the system behind
+          Payments are simulated and no card is ever charged. Watch the system behind
           it in{' '}
           <a className="text-paper underline underline-offset-2" href={JAEGER_URL} target="_blank" rel="noreferrer">
             Jaeger
