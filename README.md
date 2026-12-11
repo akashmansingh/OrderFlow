@@ -2,6 +2,12 @@
 
 OrderFlow is a high-contention ticket reservation backend and box-office web application designed to demonstrate zero-drift inventory allocation, asynchronous saga orchestration, and production-grade observability. Built in Go, PostgreSQL, Redis, Redpanda, and React 19, OrderFlow guarantees that tickets are never oversold under extreme concurrent demand while providing transparent, real-time operational evidence across the entire distributed system.
 
+<p align="center">
+  <img src="docs/images/dashboard-holds.png" alt="OrderFlow Box-Office UI & Active Holds" width="32%" />
+  <img src="docs/images/saga-confirmed-declined.png" alt="Confirmed & Declined/Retry Saga States" width="32%" />
+  <img src="docs/images/trace-inspector.png" alt="Live Trace Inspector Drawer" width="32%" />
+</p>
+
 ---
 
 ## Overview
@@ -19,32 +25,11 @@ OrderFlow is designed to:
 
 ## Features
 
-- **Interactive Box-Office Web UI:**
-  - *Ticket Motif & Animations:* Authentic perforated concert ticket styling, live availability punch strips, and stamp-slam status animations.
-  - *Responsive Across All Devices:* Adaptive ticket architecture that transitions between horizontal stubs on desktop/tablet and bottom-perforated stubs with side notch masking on mobile (&le; 576px).
-  - *Touch-Optimized Controls:* 5-column touch grid for mobile ticket quantity selection and thumb-friendly action buttons.
-  - *Trace Inspector Drawer:* Slide-out drawer displaying recent API calls, latency, request IDs, idempotency keys, and direct deep-links to Jaeger traces.
-  - *Decoupled Authentication:* Clean modal authentication with registration confirmation alerts and input isolation.
-
-- **High-Contention Inventory Engine:**
-  - *Row-Level Locking:* Atomically holds available seats with pessimistic locks, eliminating race conditions and double-booking.
-  - *Authoritative Consistency:* PostgreSQL remains the sole authority for confirmed inventory and reservation status; confirmed + held quantity never exceeds total capacity.
-  - *Sold-Out Fast Path:* Redis accelerates sold-out checks to quickly reject requests when capacity is exhausted without querying the database.
-
-- **Asynchronous Saga & Event Pipeline:**
-  - *Transactional Outbox:* Decouples API response latency from event publishing while guaranteeing reliable event dispatch.
-  - *Redpanda Event Streaming:* High-throughput, Kafka-compatible event streaming for `reservation.held.v1`, `reservation.confirmed.v1`, and `reservation.cancelled.v1`.
-  - *Background Workflow Worker:* Consumes outbox events, coordinates simulated payment settlement, releases holds upon expiration (10-minute hold window), and persists final saga states.
-  - *Dead-Letter Queue (DLQ):* Automatically routes malformed payloads or unrecoverable poison events to a dedicated DLQ topic with associated Prometheus metrics.
-
-- **Production Observability & Monitoring:**
-  - *Dashboards-as-Code:* Pre-provisioned Grafana dashboards for Executive Overview, Asynchronous Pipeline/Sagas, and System Infrastructure.
-  - *Prometheus Alerting:* 6 recording rules (computing p50/p95/p99 latencies, error ratios, and SLO burn rates) and 12 alert rules (`StuckSagas`, `DeadLetterQueueActive`, `OutboxStagnation`, `TargetDown`, etc.).
-  - *Distributed Tracing:* Complete trace context propagation through HTTP headers and Kafka headers, rendered in Jaeger UI.
-
-- **Security & Rate Limiting:**
-  - *Sliding-Window Limiter:* Redis-backed leaky bucket protecting login endpoints (5 req/min) and reservation holds (10 req/min).
-  - *JWT Bearer Authentication:* Stateless HMAC-SHA256 JWT tokens with bcrypt-hashed passwords (minimum 12 characters).
+- **Box-Office Web UI:** Responsive concert-ticket cards with live seat availability, 10-minute hold countdowns, interactive `Pay now` checkout (Approve/Decline simulation & retry), and a slide-out Trace Inspector drawer.
+- **High-Contention Inventory Engine:** PostgreSQL ACID transactions with pessimistic row-level locking (`SELECT ... FOR UPDATE`) prevent overselling, accelerated by a Redis sold-out fast-path cache.
+- **Asynchronous Saga & Outbox Pipeline:** Transactional outbox over Redpanda (`reservation.held.v1`, `reservation.confirmed.v1`, `reservation.cancelled.v1`) with idempotent worker processing, hold-expiry sweeps, and Dead-Letter Queue (DLQ) routing.
+- **Observability & Monitoring:** End-to-end W3C `traceparent` tracing in Jaeger, pre-provisioned Grafana dashboards, and Prometheus recording/alerting rules (`StuckSagas`, `DeadLetterQueueActive`, `OutboxStagnation`).
+- **Security & Rate Limiting:** Stateless HMAC-SHA256 JWT auth (bcrypt passwords) and Redis sliding-window rate limiters for login and reservation endpoints.
 
 ---
 
@@ -337,13 +322,3 @@ docker run --rm --entrypoint promtool -v "${PWD}/deploy/prometheus:/etc/promethe
   Check active listeners with `Get-NetTCPConnection -LocalPort 8080` (Windows) or `lsof -i :8080` (Linux/macOS) and update port bindings in `.env`.
 - **Resetting Demo Data:**
   To wipe transient test reservations and re-seed clean demonstration events, re-run `./scripts/seed_demo.sh` or `.\scripts\seed_demo.ps1`.
-
----
-
-## Contributing
-
-Contributions are welcome! Please follow these steps:
-1. Open an issue to discuss proposed changes or features.
-2. Create a feature branch (`git checkout -b feat/your-feature-name`).
-3. Ensure all static checks, tests, and formatting pass (`go test ./...`, `npm run build`, and `gofmt`).
-4. Submit a Pull Request with a clear summary of your changes.
