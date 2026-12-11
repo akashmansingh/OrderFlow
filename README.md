@@ -3,9 +3,12 @@
 OrderFlow is a high-contention ticket reservation backend and box-office web application designed to demonstrate zero-drift inventory allocation, asynchronous saga orchestration, and production-grade observability. Built in Go, PostgreSQL, Redis, Redpanda, and React 19, OrderFlow guarantees that tickets are never oversold under extreme concurrent demand while providing transparent, real-time operational evidence across the entire distributed system.
 
 <p align="center">
-  <img src="docs/images/dashboard-holds.png" alt="OrderFlow Box-Office UI & Active Holds" width="32%" />
-  <img src="docs/images/saga-confirmed-declined.png" alt="Confirmed & Declined/Retry Saga States" width="32%" />
-  <img src="docs/images/trace-inspector.png" alt="Live Trace Inspector Drawer" width="32%" />
+  <img src="docs/images/dashboard-holds.png" alt="Box-Office UI & Active Holds" width="49%" />
+  <img src="docs/images/checkout-modal.png" alt="Pay Now Checkout Modal" width="49%" />
+</p>
+<p align="center">
+  <img src="docs/images/saga-confirmed-declined.png" alt="Confirmed & Declined/Retry Saga States" width="49%" />
+  <img src="docs/images/trace-inspector.png" alt="Live Trace Inspector Drawer" width="49%" />
 </p>
 
 ---
