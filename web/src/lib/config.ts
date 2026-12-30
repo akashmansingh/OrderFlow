@@ -1,3 +1,4 @@
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true'
 export const API_URL = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/$/, '')
 export const JAEGER_URL = (import.meta.env.VITE_JAEGER_URL ?? 'http://localhost:16686').replace(/\/$/, '')
 export const GRAFANA_URL = (import.meta.env.VITE_GRAFANA_URL ?? 'http://localhost:3000').replace(/\/$/, '')
