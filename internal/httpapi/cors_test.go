@@ -36,7 +36,7 @@ func (s *corsStubService) GetReservationForCustomer(context.Context, string, str
 	return reservation.Reservation{}, nil
 }
 
-func (s *corsStubService) PayReservation(context.Context, string, string) (reservation.Reservation, error) {
+func (s *corsStubService) PayReservation(context.Context, reservation.PayReservationInput) (reservation.Reservation, error) {
 	return reservation.Reservation{}, nil
 }
 
