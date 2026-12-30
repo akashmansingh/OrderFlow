@@ -1,4 +1,5 @@
-import { API_URL } from './config'
+import { API_URL, isDemoMode } from './config'
+import { handleDemoRequest } from './demoApi'
 
 /* ------------------------------------------------------------------
    Types
@@ -153,6 +154,19 @@ async function request(method: string, path: string, opts: RequestOptions = {}):
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
 
   const started = performance.now()
+  if (isDemoMode()) {
+    const res = await handleDemoRequest(method, path, opts.body, headers)
+    const ms = Math.round(performance.now() - started)
+    if (!opts.quiet) {
+      pushCall({ method, path, status: res.status, ms, traceparent: res.traceparent, idempotencyKey: headers['Idempotency-Key'] })
+    }
+    if (res.status >= 400) {
+      if (res.status === 401 && opts.token) unauthorizedHandler?.()
+      throw new ApiError(res.status, messageFrom(res.data) ?? `Request failed (${res.status})`)
+    }
+    return res
+  }
+
   let res: Response
   try {
     res = await fetch(`${API_URL}${path}`, {

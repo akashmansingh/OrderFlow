@@ -14,6 +14,7 @@ interface EventListProps {
   onReserve: (event: EventItem) => void
   onRetry: () => void
   onOpenAuth: (tab: 'login' | 'register') => void
+  onStartDemo: () => void
 }
 
 function SkeletonTicket() {
@@ -31,7 +32,13 @@ function SkeletonTicket() {
   )
 }
 
-function LockedTicket({ onOpenAuth }: { onOpenAuth: EventListProps['onOpenAuth'] }) {
+function LockedTicket({
+  onOpenAuth,
+  onStartDemo,
+}: {
+  onOpenAuth: EventListProps['onOpenAuth']
+  onStartDemo: EventListProps['onStartDemo']
+}) {
   return (
     <div className="ticket-wrap">
       <div className="ticket on-paper" style={{ '--stub': '11rem' } as CSSProperties}>
@@ -40,7 +47,7 @@ function LockedTicket({ onOpenAuth }: { onOpenAuth: EventListProps['onOpenAuth']
             Sign in to see what’s on sale
           </h3>
           <p className="m-0 max-w-[44ch] text-[0.98rem] text-ink/75">
-            Make an account in a few seconds. Payments are simulated, so there’s no card to enter.
+            Make an account in a few seconds, or jump straight into an interactive simulated demo with no backend required.
           </p>
         </div>
         <div className="ticket-stub stub-ok gap-2">
@@ -49,6 +56,9 @@ function LockedTicket({ onOpenAuth }: { onOpenAuth: EventListProps['onOpenAuth']
           </button>
           <button type="button" className="btn btn-outline-ink btn-sm w-full max-[36rem]:px-2 max-[36rem]:text-xs" onClick={() => onOpenAuth('register')}>
             Create account
+          </button>
+          <button type="button" className="btn btn-outline-ink btn-sm w-full max-[36rem]:px-2 max-[36rem]:text-xs" onClick={onStartDemo}>
+            Try live demo
           </button>
         </div>
       </div>
@@ -70,7 +80,7 @@ function Notice({ tone, children }: { tone: 'warn' | 'error'; children: React.Re
 }
 
 export function EventList(props: EventListProps) {
-  const { signedIn, events, status, error, creating, createError, onCreateDemo, onReserve, onRetry, onOpenAuth } = props
+  const { signedIn, events, status, error, creating, createError, onCreateDemo, onReserve, onRetry, onOpenAuth, onStartDemo } = props
 
   return (
     <section aria-labelledby="on-sale-heading" className="flex flex-col gap-6">
@@ -90,7 +100,7 @@ export function EventList(props: EventListProps) {
         <Notice tone="warn">Can’t refresh right now, so availability may be out of date. {error}</Notice>
       )}
 
-      {!signedIn && <LockedTicket onOpenAuth={onOpenAuth} />}
+      {!signedIn && <LockedTicket onOpenAuth={onOpenAuth} onStartDemo={onStartDemo} />}
 
       {signedIn && status === 'loading' && (
         <ul className="m-0 flex flex-col gap-7 p-0">

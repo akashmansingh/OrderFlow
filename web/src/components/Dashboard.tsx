@@ -24,7 +24,7 @@ const DEMO_EVENTS = [
  * when someone signs in or out.
  */
 export function Dashboard() {
-  const { session, notice, dismissNotice, signOut } = useAuth()
+  const { session, notice, dismissNotice, startDemo, signOut } = useAuth()
   const token = session?.token ?? null
   const { events, status, error, refresh } = useEvents(token)
   const { holds, add, update, clearFinished } = useHolds(session?.email ?? null)
@@ -115,6 +115,7 @@ export function Dashboard() {
             onReserve={(e: EventItem) => setReservingId(e.id)}
             onRetry={refresh}
             onOpenAuth={openAuth}
+            onStartDemo={startDemo}
           />
         </div>
 

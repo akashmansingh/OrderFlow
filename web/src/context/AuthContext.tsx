@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, onUnauthorized } from '../lib/api'
+import { setDemoMode } from '../lib/config'
+import { createDemoSession } from '../lib/demoApi'
 
 interface Session {
   token: string
@@ -12,6 +14,7 @@ interface AuthValue {
   notice: string | null
   signIn: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<void>
+  startDemo: () => void
   signOut: () => void
   dismissNotice: () => void
 }
@@ -63,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<string | null>(null)
 
   const endSession = useCallback((reason: string | null) => {
+    setDemoMode(false)
     writeSession(null)
     setSession(null)
     setNotice(reason)
@@ -100,16 +104,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const startDemo = useCallback(() => {
+    setDemoMode(true)
+    const next = createDemoSession()
+    writeSession(next)
+    setSession(next)
+    setNotice(null)
+  }, [])
+
   const value = useMemo<AuthValue>(
     () => ({
       session,
       notice,
       signIn,
       register,
+      startDemo,
       signOut: () => endSession(null),
       dismissNotice: () => setNotice(null),
     }),
-    [session, notice, signIn, register, endSession],
+    [session, notice, signIn, register, startDemo, endSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
