@@ -1,0 +1,78 @@
+# Render Blueprint for OrderFlow (API + Background Worker + Static Frontend)
+# Database (PostgreSQL) is provided by Neon.tech; Redis & Kafka by Upstash.
+# All env vars with sync: false are entered securely in the Render dashboard.
+
+services:
+  - type: web
+    name: orderflow-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: HTTP_ADDRESS
+        value: ":8080"
+      - key: PAYMENT_MODE
+        value: checkout
+      - key: RESERVATION_HOLD_SECONDS
+        value: "600"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REDIS_ADDRESS
+        sync: false
+      - key: REDIS_PASSWORD
+        sync: false
+      - key: ORDERFLOW_TRACING_ENABLED
+        value: "false"
+
+  - type: worker
+    name: orderflow-worker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: /orderflow
+    envVars:
+      - key: SERVICE
+        value: worker
+      - key: APP_ENV
+        value: production
+      - key: PAYMENT_MODE
+        value: checkout
+      - key: PAYMENT_PROCESSING_SECONDS
+        value: "3"
+      - key: DATABASE_URL
+        sync: false
+      - key: KAFKA_BROKERS
+        sync: false
+      - key: KAFKA_TOPIC
+        value: reservation-events
+      - key: KAFKA_GROUP_ID
+        value: orderflow-workflow-worker
+      - key: REDIS_ADDRESS
+        sync: false
+      - key: REDIS_PASSWORD
+        sync: false
+      - key: ORDERFLOW_TRACING_ENABLED
+        value: "false"
+
+  - type: web
+    name: orderflow-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: orderflow-api
+          envVarKey: RENDER_EXTERNAL_URL
