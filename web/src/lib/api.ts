@@ -1,4 +1,4 @@
-import { API_URL, DEMO_MODE } from './config'
+import { API_URL, isDemoMode } from './config'
 import { handleDemoRequest } from './demoApi'
 
 /* ------------------------------------------------------------------
@@ -138,7 +138,7 @@ async function request(method: string, path: string, opts: RequestOptions = {}):
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
 
   const started = performance.now()
-  if (DEMO_MODE) {
+  if (isDemoMode()) {
     const res = await handleDemoRequest(method, path, opts.body, headers)
     const ms = Math.round(performance.now() - started)
     if (!opts.quiet) {

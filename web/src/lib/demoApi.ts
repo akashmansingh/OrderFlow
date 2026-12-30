@@ -56,6 +56,11 @@ const makeToken = (email: string) => {
   })}.demo`
 }
 
+export function createDemoSession() {
+  const email = 'demo@orderflow.app'
+  return { email, token: makeToken(email) }
+}
+
 const userFromToken = (authHeader?: string): string | null => {
   if (!authHeader?.startsWith('Bearer ')) return null
   const parts = authHeader.slice(7).split('.')
